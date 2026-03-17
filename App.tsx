@@ -80,11 +80,8 @@ const App: React.FC = () => {
           </div>
         ) : profileLoading ? (
           <div className="flex-1 flex items-center justify-center">Loading profile...</div>
-        ) : !profile ? (
-          <div className="flex-1">
-            <OnboardingForm onDone={() => window.location.reload()} />
-          </div>
         ) : (
+          /* Bypassed onboarding form to ensure immediate access */
           <>
             <Sidebar />
             <main className="flex-1 flex flex-col overflow-hidden relative">

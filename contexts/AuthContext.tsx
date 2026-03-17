@@ -45,41 +45,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       console.warn('[Auth] Failed to parse OAuth error params', e);
     }
 
+    // For development, we bypass login by providing a default guest user
+    setUser({ id: 'guest-user-123', email: 'guest@example.com' });
+    setLoading(false);
+    return;
+
+    // Disabled Supabase initialization
+    /*
     if (!SUPABASE_ENABLED) {
       setUser(null);
       setLoading(false);
       return;
     }
-
-    const init = async () => {
-      try {
-        const { data, error } = await supabase.auth.getSession();
-        if (error) {
-          // eslint-disable-next-line no-console
-          console.error('[Auth] getSession error', error);
-        }
-        const sessionUser = data.session?.user ?? null;
-        // eslint-disable-next-line no-console
-        console.log('[Auth] init session user', sessionUser ? { id: sessionUser.id, email: sessionUser.email } : null);
-        setUser(sessionUser ? { id: sessionUser.id, email: sessionUser.email } : null);
-      } catch (e) {
-        // eslint-disable-next-line no-console
-        console.error('[Auth] init getSession threw', e);
-      } finally {
-        setLoading(false);
-      }
-    };
-    init();
-
-    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
-      // eslint-disable-next-line no-console
-      console.log('[Auth] onAuthStateChange', { event, user: session?.user ? { id: session.user.id, email: session.user.email } : null });
-      const sessionUser = session?.user ?? null;
-      setUser(sessionUser ? { id: sessionUser.id, email: sessionUser.email } : null);
-    });
-    return () => {
-      sub.subscription.unsubscribe();
-    };
+    ...
+    */
   }, []);
 
   const signInWithGoogle = async () => {

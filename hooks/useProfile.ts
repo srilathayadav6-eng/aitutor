@@ -26,13 +26,33 @@ export const useProfile = (userId: string | null) => {
       .eq('user_id', userId)
       .maybeSingle();
     if (error) setError(error.message);
-    setProfile((data as UserProfile) ?? null);
+    
+    // If no profile found, use a default one to bypass onboarding
+    const finalizedProfile = (data as UserProfile) || {
+      user_id: userId,
+      full_name: 'Guest User',
+      study_goal: 'Learning',
+    };
+    
+    setProfile(finalizedProfile);
     setLoading(false);
   }, [userId]);
 
   useEffect(() => {
-    fetchProfile();
-  }, [fetchProfile]);
+    const initProfile = async () => {
+      if (!SUPABASE_ENABLED || !userId) {
+        setProfile({
+          user_id: userId || 'guest-user-123',
+          full_name: 'Guest User',
+          study_goal: 'Learning',
+        });
+        setLoading(false);
+        return;
+      }
+      await fetchProfile();
+    };
+    initProfile();
+  }, [userId, fetchProfile]);
 
   const upsertProfile = useCallback(async (values: Partial<UserProfile>) => {
     if (!userId || !SUPABASE_ENABLED) return { error: new Error('Supabase disabled') };
